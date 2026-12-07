@@ -15,18 +15,41 @@ export default class clipboard {
       const previouslyFocusedElement = document.activeElement as HTMLElement;
       ele.style.display = "block";
       ele.innerHTML = str;
-      ele.focus({ preventScroll: true });
-      document.execCommand("selectAll");
-      document.execCommand("copy");
 
       // Fallback setup
       const plainText = ele.innerText || ele.textContent || ""; // In order to match the clipboard which only stores the visible text without formatting
       sessionStorage.setItem("localClipboard", plainText); // Also store in sessionStorage for fallback access
 
-      setTimeout(() => {
-        ele?.blur();
-        previouslyFocusedElement?.focus?.();
-      }, 10);
+      const fallbackCopy = () => {
+        ele?.focus({ preventScroll: true });
+        document.execCommand("selectAll");
+        document.execCommand("copy");
+        setTimeout(() => {
+          ele?.blur();
+          previouslyFocusedElement?.focus?.();
+        }, 10);
+      };
+
+      if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard &&
+        typeof navigator.clipboard.write === "function" &&
+        typeof ClipboardItem !== "undefined"
+      ) {
+        navigator.clipboard
+          .write([
+            new ClipboardItem({
+              "text/html": new Blob([str], { type: "text/html" }),
+              "text/plain": new Blob([plainText], { type: "text/plain" }),
+            }),
+          ])
+          .catch(() => {
+            fallbackCopy();
+          });
+        return;
+      }
+
+      fallbackCopy();
     } catch (e) {
       console.error(e);
     }

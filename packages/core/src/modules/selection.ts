@@ -1556,7 +1556,9 @@ function getNumericClipboardInfo(cell: any) {
   if (!display || !numericDisplayPattern.test(display)) return null;
 
   let raw = cell.v;
-  if (typeof raw === "string" && /^-?\d+(\.\d+)?$/.test(raw.trim())) {
+  // Only accept pure integer strings here; strings with "." or "," are ambiguous
+  // across locales (e.g. "200.000" in id-ID must not be parsed as 200).
+  if (typeof raw === "string" && /^-?\d+$/.test(raw.trim())) {
     raw = Number(raw.trim());
   }
   if (typeof raw !== "number" || !Number.isFinite(raw)) return null;
@@ -1716,12 +1718,11 @@ export function rangeValueToHtml(
             1: 3,
             3: numericInfo.value,
           })}'`;
-          attrs += ` data-sheets-numberformat='${JSON.stringify([
-            null,
-            2,
-            numericInfo.format,
-            1,
-          ])}'`;
+          attrs += ` data-sheets-numberformat='${JSON.stringify({
+            1: 2,
+            2: numericInfo.format,
+            3: 1,
+          })}'`;
           style += `mso-number-format:'${numericInfo.format}';`;
         }
 
