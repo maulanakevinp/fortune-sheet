@@ -135,8 +135,10 @@ export function handleGlobalWheel(
   // TODO const scrollNum = e.deltaFactor < 40 ? 1 : e.deltaFactor < 80 ? 2 : 3;
   const scrollNum = 1;
 
+  const isShiftHorizontal = e.shiftKey && (e.deltaY !== 0 || e.deltaX !== 0);
+
   // 一次滚动三行或三列
-  if (e.deltaY !== 0 && !cache.verticalScrollLock) {
+  if (!isShiftHorizontal && e.deltaY !== 0 && !cache.verticalScrollLock) {
     cache.horizontalScrollLock = true;
     let row_ed;
     let step = Math.round(scrollNum / ctx.zoomRatio);
@@ -163,12 +165,17 @@ export function handleGlobalWheel(
 
     // 通过滚动scrollbar来让浏览器自动控制滚动边界
     scrollbarY.scrollTop = rowscroll;
-  } else if (e.deltaX !== 0 && !cache.horizontalScrollLock) {
+  } else if (
+    isShiftHorizontal ||
+    (e.deltaX !== 0 && !cache.horizontalScrollLock)
+  ) {
     cache.verticalScrollLock = true;
-    if (e.deltaX > 0) {
-      scrollLeft += 20 * ctx.zoomRatio;
+    const deltaX = isShiftHorizontal ? e.deltaY || e.deltaX : e.deltaX;
+    const stepX = (isShiftHorizontal ? 40 : 20) * ctx.zoomRatio;
+    if (deltaX > 0) {
+      scrollLeft += stepX;
     } else {
-      scrollLeft -= 20 * ctx.zoomRatio;
+      scrollLeft -= stepX;
     }
 
     // 通过滚动scrollbar来让浏览器自动控制滚动边界

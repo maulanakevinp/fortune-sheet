@@ -4,6 +4,7 @@ import {
   handleColumnHeaderMouseDown,
   handleCellAreaMouseDown,
   handleCellAreaDoubleClick,
+  handleGlobalWheel,
 } from "../../src/events/mouse";
 
 describe("mouse", () => {
@@ -78,5 +79,33 @@ describe("mouse", () => {
     ctx.luckysheet_select_save = selectionFactory([0, 4], [0, 4], 3, 4);
     handleCellAreaDoubleClick(ctx, cache, settings, mouseEvent, container);
     expect(ctx.luckysheetCellUpdate).toEqual([3, 4]);
+  });
+
+  test("shift + wheel scrolls horizontally", () => {
+    const ctx = getContext();
+    const localCache = {};
+    const scrollbarX = document.createElement("div");
+    const scrollbarY = document.createElement("div");
+    scrollbarX.scrollLeft = 0;
+    scrollbarY.scrollTop = 0;
+
+    const wheelDown = new WheelEvent("wheel", {
+      deltaY: 100,
+      deltaX: 0,
+      shiftKey: true,
+    });
+    handleGlobalWheel(ctx, wheelDown, localCache, scrollbarX, scrollbarY);
+    expect(scrollbarX.scrollLeft).toBeGreaterThan(0);
+    expect(scrollbarY.scrollTop).toBe(0);
+
+    const prevScrollLeft = scrollbarX.scrollLeft;
+    const wheelUp = new WheelEvent("wheel", {
+      deltaY: -100,
+      deltaX: 0,
+      shiftKey: true,
+    });
+    handleGlobalWheel(ctx, wheelUp, localCache, scrollbarX, scrollbarY);
+    expect(scrollbarX.scrollLeft).toBeLessThan(prevScrollLeft);
+    expect(scrollbarY.scrollTop).toBe(0);
   });
 });
